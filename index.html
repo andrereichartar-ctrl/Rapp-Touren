@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1220" />
+  <title>RAPP Touren – Getränkefahrer</title>
+
+  <style>
+    :root{
+      --bg: #070c14;
+      --panel: rgba(10, 18, 32, 0.70);
+      --panel2: rgba(10, 18, 32, 0.48);
+      --stroke: rgba(255,255,255,.10);
+
+      --txt: #eaf2ff;
+      --muted: rgba(234,242,255,.72);
+
+      /* RAPP-Blue (modern/edel) */
+      --blue: #3aa0ff;
+      --blue2:#78c7ff;
+      --blueGlow: rgba(58,160,255,.18);
+
+      --good: #86efac;
+      --warn: #fbbf24;
+      --bad: #fb7185;
+
+      --shadow: 0 12px 34px rgba(0,0,0,.40);
+      --radius: 18px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--txt);
+      background: var(--bg);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* Background (your logo) */
+    .bg{
+      position:fixed;
+      inset:0;
+      background:
+        radial-gradient(80% 60% at 50% 10%, rgba(58,160,255,.16), rgba(0,0,0,0)),
+        linear-gradient(180deg, rgba(7,12,20,.78), rgba(7,12,20,.90)),
+        url("background.jpg");
+      background-size: cover;
+      background-position: center;
+      filter: saturate(1.05) contrast(1.03);
+      transform: scale(1.02);
+      z-index:-2;
+    }
+    .vignette{
+      position:fixed;
+      inset:0;
+      background: radial-gradient(70% 60% at 50% 25%, rgba(120,199,255,.10), rgba(0,0,0,0));
+      pointer-events:none;
+      z-index:-1;
+    }
+
+    header{
+      padding: 18px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      backdrop-filter: blur(12px);
+      background: linear-gradient(180deg, rgba(7,12,20,.88), rgba(7,12,20,.55));
+      border-bottom: 1px solid var(--stroke);
+    }
+
+    .titleRow{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    h1{
+      margin:0;
+      font-size: 18px;
+      letter-spacing:.2px;
+    }
+    .sub{
+      margin-top:6px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .container{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 16px 98px;
+    }
+
+    .card{
+      background: var(--panel);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card + .card{ margin-top: 12px; }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      margin-top: 10px;
+    }
+
+    .pill{
+      width:auto;
+      border-radius: 999px;
+      padding: 10px 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(5,8,12,.35);
+      color: var(--txt);
+      font-size: 13px;
+      cursor:pointer;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .pill.active{
+      border-color: rgba(58,160,255,.60);
+      background: rgba(58,160,255,.12);
+      box-shadow: 0 0 0 4px rgba(58,160,255,.08) inset;
+    }
+
+    .gridTours{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 560px){
+      .gridTours{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+
+    .tourBtn{
+      padding: 12px 10px;
+      border-radius: 16px;
+      background: rgba(5,8,12,.35);
+      border: 1px solid var(--stroke);
+      cursor:pointer;
+      -webkit-tap-highlight-color: transparent;
+      text-align:left;
+      transition: transform .06s ease;
+    }
+    .tourBtn:active{ transform: scale(.99); }
+    .tourBtn strong{ display:block; font-size: 14px; margin-bottom: 3px; }
+    .tourBtn span{ font-size: 12px; color: var(--muted); }
+    .tourBtn.active{
+      border-color: rgba(58,160,255,.65);
+      background: rgba(58,160,255,.12);
+      box-shadow: 0 0 0 4px rgba(58,160,255,.08) inset;
+    }
+
+    label{
+      display:block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, textarea, select, button{
+      width:100%;
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      background: rgba(5,8,12,.42);
+      color: var(--txt);
+      padding: 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus{
+      border-color: rgba(58,160,255,.65);
+      box-shadow: 0 0 0 4px var(--blueGlow);
+    }
+    textarea{ min-height: 86px; resize: vertical; }
+
+    .row{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .row > *{ flex: 1 1 190px; }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 10px;
+    }
+
+    .btn{
+      width:auto;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-weight: 700;
+      background: rgba(58,160,255,.16);
+      border-color: rgba(58,160,255,.35);
+      cursor:pointer;
+    }
+    .btn.secondary{
+      background: rgba(255,255,255,.06);
+      border-color: rgba(255,255,255,.12);
+      font-weight: 700;
+    }
+    .btn.danger{
+      background: rgba(251,113,133,.14);
+      border-color: rgba(251,113,133,.35);
+    }
+
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 560px){
+      .kpi{ grid-template-columns: 1fr; }
+    }
+    .kpi .box{
+      background: var(--panel2);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .kpi .box .klabel{ font-size:12px; color: var(--muted); }
+    .kpi .box .kvalue{ font-size:20px; margin-top:6px; letter-spacing:.2px; font-weight:900; }
+    .kpi .box .khint{ font-size:12px; margin-top:6px; color: var(--muted); }
+
+    .miniNote{
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0 8px;
+    }
+    thead th{
+      text-align:left;
+      font-size:12px;
+      color: var(--muted);
+      padding: 0 10px;
+      font-weight:700;
+    }
+    tbody tr{
+      background: rgba(5,8,12,.34);
+      border: 1px solid var(--stroke);
+    }
+    tbody td{
+      padding: 10px;
+      font-size: 13px;
+      vertical-align: top;
+      border-top: 1px solid rgba(255,255,255,.04);
+      border-bottom: 1px solid rgba(255,255,255,.04);
+    }
+    tbody tr td:first-child{ border-left: 1px solid rgba(255,255,255,.04); border-radius: 14px 0 0 14px; }
+    tbody tr td:last-child{ border-right: 1px solid rgba(255,255,255,.04); border-radius: 0 14px 14px 0; }
+
+    .footerbar{
+      position:fixed;
+      left:0; right:0; bottom:0;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(7,12,20,0), rgba(7,12,20,.90));
+      border-top: 1px solid var(--stroke);
+      backdrop-filter: blur(12px);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      z-index: 6;
+    }
+    .status{
+      font-size: 12px;
+      color: var(--muted);
+      line-height:1.3;
+    }
+    .status b{ color: var(--txt); }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 82px;
+      transform: translateX(-50%);
+      background: rgba(5,8,12,.92);
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 10px 12px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      color: var(--txt);
+      opacity: 0;
+      pointer-events:none;
+      transition: opacity .22s ease, transform .22s ease;
+      z-index: 10;
+    }
+    .toast.show{
+      opacity: 1;
+      transform: translateX(-50%) translateY(-6px);
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(58,160,255,.12);
+      border: 1px solid rgba(58,160,255,.28);
+      font-size: 12px;
+      color: var(--txt);
+      width: fit-content;
+    }
+
+    .split{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header>
+    <div class="titleRow">
+      <div>
+        <h1>RAPP Touren</h1>
+        <div class="sub">Kästen & Trinkgeld eintragen · Datum automatisch (heute) · rückwirkend möglich · Statistik nach Monaten</div>
+      </div>
+      <div style="min-width: 220px; max-width: 320px;">
+        <label for="entryDate">Datum (automatisch = heute)</label>
+        <input id="entryDate" type="date" />
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="pill active" id="tabEntry" type="button">✍️ Eintragen</button>
+      <button class="pill" id="tabStats" type="button">📊 Statistik</button>
+      <button class="pill" id="tabList" type="button">🧾 Einträge</button>
+    </div>
+
+    <div class="gridTours" id="tourGrid"></div>
+  </header>
+
+  <main class="container">
+
+    <!-- ENTRY -->
+    <section class="card" id="viewEntry">
+      <div class="split">
+        <div>
+          <div class="badge" id="activeTourBadge">Tour: –</div>
+          <div style="font-size:20px; margin-top:10px; font-weight:900;" id="activeTourTitle">–</div>
+          <div class="miniNote" id="dateHuman">–</div>
+        </div>
+        <div style="min-width: 260px; max-width: 360px;">
+          <label>Quick-Date</label>
+          <div class="row" style="gap:8px;">
+            <button class="pill" id="btnToday" type="button">Heute</button>
+            <button class="pill" id="btnYesterday" type="button">Gestern</button>
+            <button class="pill" id="btnMinus7" type="button">-7 Tage</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 12px;">
+        <div>
+          <label for="crates">Verkaufte Kästen (Anzahl)</label>
+          <input id="crates" type="number" inputmode="numeric" min="0" step="1" placeholder="z.B. 34" />
+        </div>
+        <div>
+          <label for="tip">Trinkgeld (€)</label>
+          <input id="tip" type="number" inputmode="decimal" min="0" step="0.5" placeholder="z.B. 12,50" />
+        </div>
+      </div>
+
+      <div style="margin-top: 12px;">
+        <label for="notes">Notizen (optional)</label>
+        <textarea id="notes" placeholder="z.B. neue Kunden, Sonderwünsche, Reklamation, …"></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="saveBtn" type="button">💾 Speichern</button>
+        <button class="btn secondary" id="loadBtn" type="button">↩️ Für Datum laden</button>
+        <button class="btn danger" id="deleteBtn" type="button">🗑️ Eintrag löschen</button>
+      </div>
+
+      <div class="kpi">
+        <div class="box">
+          <div class="klabel">Kästen (Datum + Tour)</div>
+          <div class="kvalue" id="kpiCrates">0</div>
+          <div class="khint">für genau diesen Eintrag</div>
+        </div>
+        <div class="box">
+          <div class="klabel">Trinkgeld (Datum + Tour)</div>
+          <div class="kvalue" id="kpiTip">0 €</div>
+          <div class="khint">für genau diesen Eintrag</div>
+        </div>
+        <div class="box">
+          <div class="klabel">Letztes Speichern</div>
+          <div class="kvalue" style="font-size:16px; font-weight:800;" id="kpiSavedAt">–</div>
+          <div class="khint">automatisch gespeichert</div>
+        </div>
+      </div>
+
+      <div class="miniNote">
+        Tipp: Du kannst hier jederzeit ein älteres Datum wählen und rückwirkend eintragen. Alles bleibt lokal auf deinem iPhone gespeichert.
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="card" id="viewStats" style="display:none;">
+      <div class="split">
+        <div>
+          <div style="font-size:12px; color:var(--muted);">Statistik</div>
+          <div style="font-size:20px; margin-top:4px; font-weight:900;">Mehrere Monate</div>
+          <div class="sub" style="margin-top:6px;">Wähle einen Monat (oder Zeitraum) und exportiere als CSV.</div>
+        </div>
+        <div style="min-width: 260px; max-width: 380px;">
+          <label for="monthPick">Monat</label>
+          <select id="monthPick"></select>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 12px;">
+        <div>
+          <label for="fromDate">Von</label>
+          <input id="fromDate" type="date" />
+        </div>
+        <div>
+          <label for="toDate">Bis</label>
+          <input id="toDate" type="date" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="applyRangeBtn" type="button">🔎 Zeitraum anwenden</button>
+        <button class="btn secondary" id="resetRangeBtn" type="button">↺ Monat zurücksetzen</button>
+        <button class="btn" id="exportRangeBtn" type="button">⬇️ CSV (Zeitraum)</button>
+        <button class="btn secondary" id="shareRangeBtn" type="button">📤 Teilen (iPhone)</button>
+      </div>
+
+      <div class="kpi">
+        <div class="box">
+          <div class="klabel">Kästen gesamt</div>
+          <div class="kvalue" id="statTotalCrates">0</div>
+          <div class="khint">im ausgewählten Zeitraum</div>
+        </div>
+        <div class="box">
+          <div class="klabel">Trinkgeld gesamt</div>
+          <div class="kvalue" id="statTotalTip">0 €</div>
+          <div class="khint">im ausgewählten Zeitraum</div>
+        </div>
+        <div class="box">
+          <div class="klabel">Ø pro Eintrag</div>
+          <div class="kvalue" id="statAvg">0 Kästen · 0 €</div>
+          <div class="khint">nur vorhandene Einträge</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 14px; overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tour</th>
+              <th>Kästen</th>
+              <th>Trinkgeld</th>
+              <th>Anzahl Einträge</th>
+            </tr>
+          </thead>
+          <tbody id="perTourTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LIST -->
+    <section class="card" id="viewList" style="display:none;">
+      <div class="split">
+        <div>
+          <div style="font-size:12px; color:var(--muted);">Einträge</div>
+          <div style="font-size:20px; margin-top:4px; font-weight:900;">Letzte Einträge</div>
+          <div class="sub" style="margin-top:6px;">Hier siehst du alles, was gespeichert ist (sortiert nach Datum).</div>
+        </div>
+        <div style="min-width: 260px; max-width: 380px;">
+          <label for="listLimit">Anzeige</label>
+          <select id="listLimit">
+            <option value="30">letzte 30</option>
+            <option value="60">letzte 60</option>
+            <option value="120">letzte 120</option>
+            <option value="9999">alle</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="exportAllBtn" type="button">⬇️ CSV (alles)</button>
+        <button class="btn secondary" id="shareAllBtn" type="button">📤 Teilen (iPhone)</button>
+        <button class="btn danger" id="wipeBtn" type="button">🧨 Alles löschen</button>
+      </div>
+
+      <div style="margin-top: 14px; overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Datum</th>
+              <th>Tour</th>
+              <th>Kästen</th>
+              <th>Trinkgeld</th>
+              <th>Notizen</th>
+            </tr>
+          </thead>
+          <tbody id="entriesTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="footerbar">
+    <div class="status" id="statusText">–</div>
+    <button class="pill" id="quickTabBtn" type="button">📊</button>
+  </div>
+
+  <div class="toast" id="toast">Gespeichert ✅</div>
+
+<script>
+(() => {
+  const TOURS = [
+    { id: 1, name: "Frickenhausen" },
+    { id: 2, name: "Nürnberg" },
+    { id: 3, name: "Metzingen" },
+    { id: 4, name: "Amberg" },
+    { id: 5, name: "Füllingen" },
+    { id: 6, name: "Würzburg" },
+    { id: 7, name: "Augsburg" },
+    { id: 8, name: "Bodensee" },
+  ];
+
+  const $ = (sel) => document.querySelector(sel);
+
+  // Tabs
+  const tabEntry = $("#tabEntry");
+  const tabStats = $("#tabStats");
+  const tabList  = $("#tabList");
+  const viewEntry = $("#viewEntry");
+  const viewStats = $("#viewStats");
+  const viewList  = $("#viewList");
+  const quickTabBtn = $("#quickTabBtn");
+
+  // Top controls
+  const tourGrid = $("#tourGrid");
+  const entryDate = $("#entryDate");
+  const btnToday = $("#btnToday");
+  const btnYesterday = $("#btnYesterday");
+  const btnMinus7 = $("#btnMinus7");
+
+  // Entry form
+  const activeTourBadge = $("#activeTourBadge");
+  const activeTourTitle = $("#activeTourTitle");
+  const dateHuman = $("#dateHuman");
+  const crates = $("#crates");
+  const tip = $("#tip");
+  const notes = $("#notes");
+  const saveBtn = $("#saveBtn");
+  const loadBtn = $("#loadBtn");
+  const deleteBtn = $("#deleteBtn");
+
+  const kpiCrates = $("#kpiCrates");
+  const kpiTip = $("#kpiTip");
+  const kpiSavedAt = $("#kpiSavedAt");
+
+  // Stats
+  const monthPick = $("#monthPick");
+  const fromDate = $("#fromDate");
+  const toDate = $("#toDate");
+  const applyRangeBtn = $("#applyRangeBtn");
+  const resetRangeBtn = $("#resetRangeBtn");
+  const exportRangeBtn = $("#exportRangeBtn");
+  const shareRangeBtn = $("#shareRangeBtn");
+  const statTotalCrates = $("#statTotalCrates");
+  const statTotalTip = $("#statTotalTip");
+  const statAvg = $("#statAvg");
+  const perTourTable = $("#perTourTable");
+
+  // List
+  const entriesTable = $("#entriesTable");
+  const listLimit = $("#listLimit");
+  const exportAllBtn = $("#exportAllBtn");
+  const shareAllBtn = $("#shareAllBtn");
+  const wipeBtn = $("#wipeBtn");
+
+  // Footer / toast
+  const statusText = $("#statusText");
+  const toast = $("#toast");
+
+  // Storage
+  const STORAGE_KEY = "rapp.drinkdriver.v3.entries"; // array of {date, tourId, crates, tip, notes, savedAt}
+  const STORAGE_UI  = "rapp.drinkdriver.v3.ui";      // {activeTourId}
+
+  let activeTourId = 1;
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 1400);
+  }
+
+  function toISODate(d){
+    const yr = d.getFullYear();
+    const mo = String(d.getMonth()+1).padStart(2,"0");
+    const da = String(d.getDate()).padStart(2,"0");
+    return `${yr}-${mo}-${da}`;
+  }
+
+  function parseISODate(s){
+    const [y,m,d] = s.split("-").map(Number);
+    return new Date(y, m-1, d);
+  }
+
+  function humanDate(s){
+    const d = parseISODate(s);
+    return d.toLocaleDateString("de-DE", { weekday:"long", year:"numeric", month:"long", day:"2-digit" });
+  }
+
+  function formatMoney(n){
+    const v = Number(n || 0);
+    return new Intl.NumberFormat("de-DE", { style:"currency", currency:"EUR" }).format(v);
+  }
+
+  function nowStamp(){
+    const d = new Date();
+    return d.toLocaleString("de-DE", { weekday:"short", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+  }
+
+  function loadEntries(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return [];
+    try{
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    }catch{
+      return [];
+    }
+  }
+
+  function saveEntries(arr){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+  }
+
+  function getEntryKey(date, tourId){
+    return `${date}::${tourId}`;
+  }
+
+  function upsertEntry(date, tourId, data){
+    const entries = loadEntries();
+    const key = getEntryKey(date, tourId);
+    const idx = entries.findIndex(e => getEntryKey(e.date, e.tourId) === key);
+    if(idx >= 0){
+      entries[idx] = { ...entries[idx], ...data, date, tourId };
+    }else{
+      entries.push({ date, tourId, ...data });
+    }
+    saveEntries(entries);
+  }
+
+  function getEntry(date, tourId){
+    const entries = loadEntries();
+    const key = getEntryKey(date, tourId);
+    return entries.find(e => getEntryKey(e.date, e.tourId) === key) || null;
+  }
+
+  function deleteEntry(date, tourId){
+    const entries = loadEntries();
+    const key = getEntryKey(date, tourId);
+    const next = entries.filter(e => getEntryKey(e.date, e.tourId) !== key);
+    saveEntries(next);
+  }
+
+  function persistUI(){
+    localStorage.setItem(STORAGE_UI, JSON.stringify({ activeTourId }));
+  }
+
+  function loadUI(){
+    const raw = localStorage.getItem(STORAGE_UI);
+    if(!raw) return;
+    try{
+      const ui = JSON.parse(raw);
+      if(ui && Number(ui.activeTourId)) activeTourId = Number(ui.activeTourId);
+    }catch{}
+  }
+
+  function setTab(which){
+    const isEntry = which === "entry";
+    const isStats = which === "stats";
+    const isList  = which === "list";
+
+    viewEntry.style.display = isEntry ? "" : "none";
+    viewStats.style.display = isStats ? "" : "none";
+    viewList.style.display  = isList  ? "" : "none";
+
+    tabEntry.classList.toggle("active", isEntry);
+    tabStats.classList.toggle("active", isStats);
+    tabList.classList.toggle("active", isList);
+
+    if(isStats) renderStats();
+    if(isList) renderList();
+  }
+
+  function renderTours(){
+    tourGrid.innerHTML = "";
+    TOURS.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tourBtn" + (t.id === activeTourId ? " active" : "");
+      btn.dataset.id = String(t.id);
+      btn.innerHTML = `<strong>Tag ${t.id}</strong><span>${t.name}</span>`;
+      btn.addEventListener("click", () => {
+        activeTourId = t.id;
+        persistUI();
+        document.querySelectorAll(".tourBtn").forEach(b => b.classList.toggle("active", Number(b.dataset.id) === activeTourId));
+        updateHeader();
+        loadIntoForm(); // auto-load for date
+      });
+      tourGrid.appendChild(btn);
+    });
+  }
+
+  function updateHeader(){
+    const t = TOURS.find(x => x.id === activeTourId);
+    activeTourBadge.textContent = `Tour: Tag ${t.id}`;
+    activeTourTitle.textContent = `${t.name}`;
+    dateHuman.textContent = `Datum: ${humanDate(entryDate.value)}`;
+    statusText.innerHTML = `Tour: <b>Tag ${t.id} – ${t.name}</b> · Datum: <b>${entryDate.value}</b>`;
+  }
+
+  function normalizeNumbers(){
+    const c = Math.max(0, Math.floor(Number(crates.value || 0)));
+    const tipVal = Math.max(0, Number(String(tip.value || "0").replace(",", ".")));
+    return { c, tipVal };
+  }
+
+  function loadIntoForm(){
+    const d = entryDate.value;
+    const e = getEntry(d, activeTourId);
+    if(!e){
+      crates.value = "";
+      tip.value = "";
+      notes.value = "";
+      kpiCrates.textContent = "0";
+      kpiTip.textContent = formatMoney(0);
+      kpiSavedAt.textContent = "–";
+      showToast("Kein Eintrag gefunden");
+      return;
+    }
+    crates.value = e.crates ?? "";
+    tip.value = e.tip ?? "";
+    notes.value = e.notes ?? "";
+    kpiCrates.textContent = Number(e.crates || 0);
+    kpiTip.textContent = formatMoney(e.tip || 0);
+    kpiSavedAt.textContent = e.savedAt || "–";
+    showToast("Eintrag geladen");
+  }
+
+  function saveFromForm(){
+    const date = entryDate.value;
+    const { c, tipVal } = normalizeNumbers();
+    const data = {
+      crates: c,
+      tip: tipVal,
+      notes: notes.value || "",
+      savedAt: nowStamp()
+    };
+    upsertEntry(date, activeTourId, data);
+    kpiCrates.textContent = c;
+    kpiTip.textContent = formatMoney(tipVal);
+    kpiSavedAt.textContent = data.savedAt;
+    showToast("Gespeichert ✅");
+  }
+
+  function removeThisEntry(){
+    const date = entryDate.value;
+    const existing = getEntry(date, activeTourId);
+    if(!existing){
+      showToast("Nichts zu löschen");
+      return;
+    }
+    if(confirm("Diesen Eintrag wirklich löschen?")){
+      deleteEntry(date, activeTourId);
+      crates.value = "";
+      tip.value = "";
+      notes.value = "";
+      kpiCrates.textContent = "0";
+      kpiTip.textContent = formatMoney(0);
+      kpiSavedAt.textContent = "–";
+      showToast("Gelöscht 🗑️");
+      renderStats();
+      renderList();
+    }
+  }
+
+  // Month picker (last 18 months)
+  function buildMonthPick(){
+    monthPick.innerHTML = "";
+    const now = new Date();
+    const months = [];
+    for(let i=0;i<18;i++){
+      const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+      const y = d.getFullYear();
+      const m = d.getMonth()+1;
+      months.push({ y, m });
+    }
+    months.forEach(({y,m}) => {
+      const mm = String(m).padStart(2,"0");
+      const val = `${y}-${mm}`;
+      const opt = document.createElement("option");
+      opt.value = val;
+      const label = new Date(y, m-1, 1).toLocaleDateString("de-DE", { year:"numeric", month:"long" });
+      opt.textContent = label;
+      monthPick.appendChild(opt);
+    });
+    monthPick.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+    setRangeToMonth(monthPick.value);
+  }
+
+  function setRangeToMonth(ym){
+    const [y, m] = ym.split("-").map(Number);
+    const start = new Date(y, m-1, 1);
+    const end = new Date(y, m, 0); // last day of month
+    fromDate.value = toISODate(start);
+    toDate.value = toISODate(end);
+  }
+
+  function inRange(dateStr, fromStr, toStr){
+    return dateStr >= fromStr && dateStr <= toStr;
+  }
+
+  function renderStats(){
+    const entries = loadEntries();
+    const from = fromDate.value;
+    const to = toDate.value;
+    const inScope = entries.filter(e => inRange(e.date, from, to));
+
+    let totalCr = 0;
+    let totalTip = 0;
+    inScope.forEach(e => {
+      totalCr += Number(e.crates || 0);
+      totalTip += Number(e.tip || 0);
+    });
+
+    statTotalCrates.textContent = totalCr;
+    statTotalTip.textContent = formatMoney(totalTip);
+
+    const count = inScope.length;
+    const avgCr = count ? (totalCr / count) : 0;
+    const avgTip = count ? (totalTip / count) : 0;
+    statAvg.textContent = `${count ? avgCr.toFixed(1) : "0"} Kästen · ${formatMoney(avgTip)}`;
+
+    // per tour aggregation
+    const agg = new Map(); // tourId => {crates, tip, n}
+    TOURS.forEach(t => agg.set(t.id, { crates:0, tip:0, n:0 }));
+    inScope.forEach(e => {
+      const a = agg.get(e.tourId) || { crates:0, tip:0, n:0 };
+      a.crates += Number(e.crates || 0);
+      a.tip += Number(e.tip || 0);
+      a.n += 1;
+      agg.set(e.tourId, a);
+    });
+
+    perTourTable.innerHTML = "";
+    TOURS.forEach(t => {
+      const a = agg.get(t.id);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><b>Tag ${t.id}</b> · ${t.name}</td>
+        <td>${a.crates}</td>
+        <td>${formatMoney(a.tip)}</td>
+        <td>${a.n}</td>
+      `;
+      perTourTable.appendChild(tr);
+    });
+  }
+
+  function renderList(){
+    const entries = loadEntries()
+      .slice()
+      .sort((a,b) => (a.date === b.date ? (a.tourId - b.tourId) : (a.date < b.date ? 1 : -1))); // newest first
+
+    const limit = Number(listLimit.value || 30);
+    const shown = entries.slice(0, limit);
+
+    entriesTable.innerHTML = "";
+    shown.forEach(e => {
+      const t = TOURS.find(x => x.id === e.tourId);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${e.date}</td>
+        <td><b>Tag ${t.id}</b> · ${t.name}</td>
+        <td>${Number(e.crates || 0)}</td>
+        <td>${formatMoney(e.tip || 0)}</td>
+        <td>${(e.notes || "").replaceAll("<","&lt;").replaceAll(">","&gt;")}</td>
+      `;
+      entriesTable.appendChild(tr);
+    });
+  }
+
+  function toCSV(entries){
+    const header = ["date","tourDay","tourName","crates","tipEUR","notes","savedAt"];
+    const lines = [header.join(";")];
+    entries.forEach(e => {
+      const t = TOURS.find(x => x.id === e.tourId);
+      const row = [
+        e.date,
+        `Tag ${t.id}`,
+        t.name,
+        String(Number(e.crates || 0)),
+        String(Number(e.tip || 0)).replace(".", ","),
+        (e.notes || "").replaceAll("\n"," ").replaceAll(";"," , "),
+        (e.savedAt || "")
+      ];
+      lines.push(row.join(";"));
+    });
+    return lines.join("\n");
+  }
+
+  function downloadCSV(filename, csvText){
+    const blob = new Blob([csvText], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  async function shareTextFile(filename, text){
+    // Works on iPhone Safari if Web Share is supported
+    if(!navigator.share){
+      showToast("Teilen nicht verfügbar");
+      return;
+    }
+    try{
+      const file = new File([text], filename, { type: "text/csv" });
+      await navigator.share({ files: [file], title: filename, text: "CSV Export" });
+      showToast("Geteilt ✅");
+    }catch{
+      showToast("Teilen abgebrochen");
+    }
+  }
+
+  function exportAll(){
+    const entries = loadEntries().slice().sort((a,b)=> (a.date < b.date ? -1 : 1));
+    const csv = toCSV(entries);
+    downloadCSV("rapp-touren_alle.csv", csv);
+    showToast("CSV exportiert");
+  }
+
+  function exportRange(){
+    const entries = loadEntries()
+      .filter(e => inRange(e.date, fromDate.value, toDate.value))
+      .slice()
+      .sort((a,b)=> (a.date < b.date ? -1 : 1));
+    const csv = toCSV(entries);
+    const fn = `rapp-touren_${fromDate.value}_bis_${toDate.value}.csv`;
+    downloadCSV(fn, csv);
+    showToast("CSV exportiert");
+  }
+
+  async function shareAll(){
+    const entries = loadEntries().slice().sort((a,b)=> (a.date < b.date ? -1 : 1));
+    const csv = toCSV(entries);
+    await shareTextFile("rapp-touren_alle.csv", csv);
+  }
+
+  async function shareRange(){
+    const entries = loadEntries()
+      .filter(e => inRange(e.date, fromDate.value, toDate.value))
+      .slice()
+      .sort((a,b)=> (a.date < b.date ? -1 : 1));
+    const csv = toCSV(entries);
+    const fn = `rapp-touren_${fromDate.value}_bis_${toDate.value}.csv`;
+    await shareTextFile(fn, csv);
+  }
+
+  function wipeAll(){
+    if(confirm("Wirklich ALLES löschen? (Alle Einträge)")){
+      localStorage.removeItem(STORAGE_KEY);
+      showToast("Alles gelöscht 🧨");
+      loadIntoForm();
+      renderStats();
+      renderList();
+    }
+  }
+
+  // Init
+  function init(){
+    loadUI();
+    renderTours();
+
+    // Date auto = today
+    const today = toISODate(new Date());
+    entryDate.value = today;
+
+    // quick date buttons
+    btnToday.addEventListener("click", () => { entryDate.value = toISODate(new Date()); updateHeader(); });
+    btnYesterday.addEventListener("click", () => {
+      const d = new Date(); d.setDate(d.getDate()-1);
+      entryDate.value = toISODate(d); updateHeader();
+    });
+    btnMinus7.addEventListener("click", () => {
+      const d = new Date(); d.setDate(d.getDate()-7);
+      entryDate.value = toISODate(d); updateHeader();
+    });
+
+    entryDate.addEventListener("change", () => {
+      updateHeader();
+      // auto-load if exists (nice for rückwirkend)
+      const ex = getEntry(entryDate.value, activeTourId);
+      if(ex) loadIntoForm();
+      else {
+        // clear form but keep KPIs
+        crates.value = "";
+        tip.value = "";
+        notes.value = "";
+        kpiCrates.textContent = "0";
+        kpiTip.textContent = formatMoney(0);
+        kpiSavedAt.textContent = "–";
+        showToast("Neues Datum (leer)");
+      }
+    });
+
+    // Entry actions
+    saveBtn.addEventListener("click", () => { saveFromForm(); renderStats(); renderList(); });
+    loadBtn.addEventListener("click", () => loadIntoForm());
+    deleteBtn.addEventListener("click", () => { removeThisEntry(); });
+
+    // Tabs
+    tabEntry.addEventListener("click", () => setTab("entry"));
+    tabStats.addEventListener("click", () => setTab("stats"));
+    tabList.addEventListener("click",  () => setTab("list"));
+
+    // Quick footer button toggles Entry <-> Stats
+    quickTabBtn.addEventListener("click", () => {
+      const statsVisible = viewStats.style.display !== "none";
+      setTab(statsVisible ? "entry" : "stats");
+    });
+
+    // Month picker and ranges
+    buildMonthPick();
+    monthPick.addEventListener("change", () => {
+      setRangeToMonth(monthPick.value);
+      renderStats();
+    });
+
+    applyRangeBtn.addEventListener("click", () => renderStats());
+    resetRangeBtn.addEventListener("click", () => { setRangeToMonth(monthPick.value); renderStats(); });
+
+    exportRangeBtn.addEventListener("click", () => exportRange());
+    shareRangeBtn.addEventListener("click", () => shareRange());
+
+    // List actions
+    listLimit.addEventListener("change", () => renderList());
+    exportAllBtn.addEventListener("click", () => exportAll());
+    shareAllBtn.addEventListener("click", () => shareAll());
+    wipeBtn.addEventListener("click", () => wipeAll());
+
+    // First paint
+    document.querySelectorAll(".tourBtn").forEach(b => b.classList.toggle("active", Number(b.dataset.id) === activeTourId));
+    updateHeader();
+
+    // auto-load for today if exists
+    const existing = getEntry(entryDate.value, activeTourId);
+    if(existing) loadIntoForm();
+    else{
+      kpiCrates.textContent = "0";
+      kpiTip.textContent = formatMoney(0);
+      kpiSavedAt.textContent = "–";
+    }
+
+    renderStats();
+    renderList();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
